@@ -61,8 +61,15 @@ public class GuiTexture extends GuiElement {
 
     protected void drawTexture(final GuiGraphics graphics, ResourceLocation textureLocation, int x, int y, int width, int height,
             int u, int v, int color, float opacity) {
-        RenderSystem.setShaderColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, opacity);
+        if (useDefaultBlending) {
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+        }
+        graphics.setColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, opacity);
         graphics.blit(textureLocation, x, y, u, v, width, height, textureWidth, textureHeight);
-        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        graphics.setColor(1f, 1f, 1f, 1f);
+        if (useDefaultBlending) {
+            RenderSystem.disableBlend();
+        }
     }
 }
