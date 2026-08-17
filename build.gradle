@@ -135,7 +135,7 @@ publishing {
         register('mavenJava', MavenPublication) {
             from components.java
             groupId project.group
-            artifactId project.archivesBaseName
+            artifactId mod_id
             version project.version
 
             pom.withXml {
@@ -147,8 +147,10 @@ publishing {
         }
     }
     repositories {
-        maven {
-            url = uri("file://${System.getenv("local_maven")}")
+        if (System.getenv("local_maven") != null) {
+            maven {
+                url = uri("file://${System.getenv("local_maven")}")
+            }
         }
     }
 }
