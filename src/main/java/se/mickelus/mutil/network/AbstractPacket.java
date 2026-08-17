@@ -36,29 +36,4 @@ public abstract class AbstractPacket implements CustomPacketPayload {
      * @param player A reference to the sending player when handled on the server side
      */
     public abstract void handle(Player player);
-
-    /**
-     * Utility method that reads a string from a buffer object.
-     * @param buffer The buffer containing the string to be read.
-     * @return A string read from the buffer
-     * @throws IOException
-     */
-    protected static String readString(FriendlyByteBuf buffer) throws IOException {
-        String string = "";
-        char c = buffer.readChar();
-
-        while(c != '\0') {
-            string += c;
-            c = buffer.readChar();
-        }
-
-        return string;
-    }
-
-    protected static void writeString(String string, FriendlyByteBuf buffer) throws IOException {
-        for (int i = 0; i < string.length(); i++) {
-            buffer.writeChar(string.charAt(i));
-        }
-        buffer.writeChar('\0');
-    }
 }
