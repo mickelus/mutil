@@ -21,6 +21,7 @@ build
 run/
 runs/
 logs/
+.mod-release.json
 
 # Files from Forge MDK
 forge*changelog.txt
