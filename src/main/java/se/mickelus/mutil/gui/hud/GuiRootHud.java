@@ -94,7 +94,7 @@ public class GuiRootHud extends GuiElement {
 
                 graphics.pose().translate(boundingBox.maxX, boundingBox.maxY, boundingBox.maxZ);
                 graphics.pose().mulPose(Axis.XP.rotationDegrees(90));
-                graphics.pose().scale(-1, 1, 1);
+                graphics.pose().scale(-1, 1, -1);
                 break;
             case DOWN:
                 mouseX = (int) ( ( hitX - boundingBox.minX ) * size );
