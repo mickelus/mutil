@@ -2,7 +2,6 @@ package se.mickelus.mutil.data;
 
 import com.google.common.collect.Maps;
 import com.google.gson.*;
-import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.Resource;
@@ -81,13 +80,9 @@ public class DataStore<V> extends SimplePreparableReloadListener<Map<ResourceLoc
                 }
 
                 if (json != null) {
-                    if (shouldLoad(json)) {
-                        JsonElement duplicate = map.put(location, json);
-                        if (duplicate != null) {
-                            throw new IllegalStateException("Duplicate data ignored with ID " + location);
-                        }
-                    } else {
-                        logger.debug("Skipping data '{}' due to condition", entry.getKey());
+                    JsonElement duplicate = map.put(location, json);
+                    if (duplicate != null) {
+                        throw new IllegalStateException("Duplicate data ignored with ID " + location);
                     }
                 } else {
                     logger.error("Couldn't load data from '{}' as it's null or empty", entry.getKey());
@@ -119,7 +114,7 @@ public class DataStore<V> extends SimplePreparableReloadListener<Map<ResourceLoc
 
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> splashList, ResourceManager resourceManager, ProfilerFiller profiler) {
-        rawData = splashList;
+        rawData = filterConditions(splashList);
 
         // PacketHandler dependencies get upset when called upon before the server has started properly
         if (FMLLoader.getDist().isDedicatedServer() && ServerLifecycleHooks.getCurrentServer() != null) {
@@ -162,6 +157,30 @@ public class DataStore<V> extends SimplePreparableReloadListener<Map<ResourceLoc
         listeners.forEach(Runnable::run);
     }
 
+    protected Map<ResourceLocation, JsonElement> filterConditions(Map<ResourceLocation, JsonElement> data) {
+        Map<ResourceLocation, JsonElement> result = Maps.newHashMap();
+        data.forEach((location, json) -> {
+            if (checkConditions(location, json)) {
+                result.put(location, json);
+            }
+        });
+
+        return result;
+    }
+
+    protected boolean checkConditions(ResourceLocation location, JsonElement json) {
+        try {
+            if (shouldLoad(json)) {
+                return true;
+            }
+            logger.debug("Skipping {} '{}' due to condition", directory, location);
+        } catch (JsonParseException e) {
+            logger.error("Couldn't parse conditions for {} '{}'", directory, location, e);
+        }
+
+        return false;
+    }
+
     protected boolean shouldLoad(JsonElement json) {
         if (json.isJsonArray()) {
             JsonArray arr = json.getAsJsonArray();
@@ -175,7 +194,7 @@ public class DataStore<V> extends SimplePreparableReloadListener<Map<ResourceLoc
         }
 
         JsonObject jsonObject = json.getAsJsonObject();
-        return ICondition.conditionsMatched(JsonOps.INSTANCE, jsonObject);
+        return ICondition.conditionsMatched(makeConditionalOps(), jsonObject);
     }
 
     protected void processData() {

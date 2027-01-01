@@ -52,11 +52,7 @@ public abstract class MergingDataStore<V, U> extends DataStore<V> {
                     json.add("sources", getSources(resource));
 
                     if (json != null) {
-                        if (shouldLoad(json)) {
-                            allResources.add(json);
-                        } else {
-                            logger.debug("Skipping data '{}' from '{}' due to condition", entry.getKey(), resource.sourcePackId());
-                        }
+                        allResources.add(json);
                     } else {
                         logger.error("Couldn't load data from '{}' in data pack '{}' as it's empty or null",
                                 entry.getKey(), resource.sourcePackId());
@@ -72,6 +68,25 @@ public abstract class MergingDataStore<V, U> extends DataStore<V> {
         }
 
         return map;
+    }
+
+    @Override
+    protected Map<ResourceLocation, JsonElement> filterConditions(Map<ResourceLocation, JsonElement> data) {
+        Map<ResourceLocation, JsonElement> result = Maps.newHashMap();
+        data.forEach((location, resources) -> {
+            JsonArray filtered = new JsonArray();
+            for (JsonElement json : resources.getAsJsonArray()) {
+                if (checkConditions(location, json)) {
+                    filtered.add(json);
+                }
+            }
+
+            if (!filtered.isEmpty()) {
+                result.put(location, filtered);
+            }
+        });
+
+        return result;
     }
 
     @Override
