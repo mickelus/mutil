@@ -175,8 +175,7 @@ public class DataStore<V> extends SimplePreparableReloadListener<Map<ResourceLoc
         }
 
         JsonObject jsonObject = json.getAsJsonObject();
-        return !jsonObject.has("conditions")
-                || ICondition.conditionsMatched(JsonOps.INSTANCE, jsonObject);
+        return ICondition.conditionsMatched(JsonOps.INSTANCE, jsonObject);
     }
 
     protected void processData() {
